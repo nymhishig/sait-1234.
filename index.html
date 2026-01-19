@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<title>Компьютер засварын систем</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:radial-gradient(circle at top,#1b3a40,#0b262a,#06191c);
+ color:#fff;
+ min-height:100vh;
+}
+.header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:16px 40px;
+ background:linear-gradient(90deg,#241b4b,#0b2a2f);
+}
+.main{
+ display:flex;
+ justify-content:center;
+ gap:30px;
+ padding:60px 20px;
+}
+.card{
+ width:420px;
+ padding:36px;
+ border-radius:28px;
+ background:rgba(255,255,255,.12);
+ box-shadow:0 30px 90px rgba(0,0,0,.6);
+}
+input,select{
+ width:100%;
+ padding:14px;
+ margin-top:14px;
+ border:none;
+ border-radius:14px;
+}
+button{
+ width:100%;
+ margin-top:18px;
+ padding:14px;
+ border:none;
+ border-radius:16px;
+ font-weight:bold;
+ cursor:pointer;
+ background:linear-gradient(135deg,#41b9ff,#00f2fe);
+}
+.extra-actions{
+ display:flex;
+ gap:12px;
+ margin-top:18px;
+}
+.extra-actions button{
+ flex:1;
+ background:rgba(255,255,255,.12);
+ color:#fff;
+ border:1px solid rgba(255,255,255,.25);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+ <b>Компьютер Засвар</b>
+</div>
+
+<div class="main">
+
+<div class="card">
+ <h2>Нэвтрэх</h2>
+
+ <input id="email" placeholder="email@domain.mn">
+ <input id="password" type="password" placeholder="••••••">
+
+ <select id="role">
+  <option>Эрх сонгох</option>
+  <option value="admin">Админ</option>
+  <option value="staff">Ажилтан</option>
+  <option value="user">Хувь хүн</option>
+  <option value="org">Байгууллага</option>
+ </select>
+
+ <button onclick="login()">Нэвтрэх</button>
+
+ <div class="extra-actions">
+  <button onclick="register()">Шинээр бүртгүүлэх</button>
+  <button onclick="forgotPassword()">Нууц үг мартсан</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+/* INIT */
+if(!localStorage.getItem("users")){
+ localStorage.setItem("users", JSON.stringify([
+  {email:"admin@test.mn", pass:"1234", role:"admin"},
+  {email:"staff@test.mn", pass:"1234", role:"staff"},
+  {email:"user@test.mn", pass:"1234", role:"user"},
+  {email:"org@test.mn", pass:"1234", role:"org"}
+ ]));
+}
+
+/* LOGIN */
+function login(){
+ const email=document.getElementById("email").value.trim();
+ const pass=document.getElementById("password").value.trim();
+ const role=document.getElementById("role").value;
+
+ if(!email||!pass||role==="Эрх сонгох"){
+  alert("Бүх талбарыг бөглөнө үү");
+  return;
+ }
+
+ const users=JSON.parse(localStorage.getItem("users"));
+ const u=users.find(x=>x.email===email && x.pass===pass && x.role===role);
+
+ if(!u){
+  alert("Имэйл, нууц үг эсвэл эрх буруу");
+  return;
+ }
+
+ localStorage.setItem("role", role);
+ alert("✅ Амжилттай нэвтэрлээ");
+
+ window.location.href=role+"/index.html";
+}
+
+/* REGISTER */
+function register(){
+ const email=prompt("Имэйл:");
+ const pass=prompt("Нууц үг:");
+ const role=prompt("Эрх (admin/staff/user/org):");
+
+ if(!email||!pass||!role){
+  alert("Мэдээлэл дутуу");
+  return;
+ }
+
+ const users=JSON.parse(localStorage.getItem("users"));
+ if(users.some(u=>u.email===email)){
+  alert("Имэйл бүртгэлтэй байна");
+  return;
+ }
+
+ users.push({email,pass,role});
+ localStorage.setItem("users",JSON.stringify(users));
+ alert("✅ Амжилттай бүртгэгдлээ");
+}
+
+/* FORGOT PASSWORD */
+function forgotPassword(){
+ const email=prompt("Имэйлээ оруулна уу:");
+ if(!email) return;
+
+ const users=JSON.parse(localStorage.getItem("users"));
+ const u=users.find(x=>x.email===email);
+
+ if(!u){
+  alert("Имэйл олдсонгүй");
+  return;
+ }
+
+ alert("🔐 Таны нууц үг: "+u.pass);
+}
+</script>
+
+</body>
+</html>
